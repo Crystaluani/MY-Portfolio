@@ -30,3 +30,16 @@ if ('IntersectionObserver' in window) {
 } else {
   revealTargets.forEach(el => el.classList.add('in'));
 }
+
+// Play reel clips only while on screen
+const clips = document.querySelectorAll('.reel-item video');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (still || !('IntersectionObserver' in window)) {
+  clips.forEach(v => v.controls = true);
+} else {
+  const vio = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; });
+    else e.target.pause();
+  }), { threshold: 0.25 });
+  clips.forEach(v => vio.observe(v));
+}
